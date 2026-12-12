@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sola Luna Lamp</title>
+<meta name="claude:search" content="해와 달의 고도를 따라 원판과 빛이 움직이는 조명 SOLA LUNA를 소개하는 사이트입니다. 버튼이나 화살표, 옆으로 넘기기로 한 장씩 넘겨 보며 의도, 키워드, 구조, 작동 방식, 앱 화면, 디자인 시스템과 사양을 봅니다. 종이색 바탕에 큰 영문 단어와 주황 원 하나가 장을 넘길 때마다 자리를 옮겨 갑니다. 제품 포트폴리오, 발표 자료를 웹으로 옮긴 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* SOLA LUNA: 낮 종이색, 밤 먹색, 해 주황 하나만 강조 */
+:root{color-scheme:light dark;--bg:light-dark(#EFEBE3,#0C0C0D);--ink:light-dark(#121212,#ECE8E0);--mute:light-dark(#6b665e,#9a958c);--line:light-dark(#cfc9bd,#2c2b29);--acc:#E4522A;--panel:light-dark(#e6e1d6,#171717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow:hidden}
+img{display:block;max-width:100%;height:auto}
+p,h2,h3,figcaption{text-wrap:pretty}
+.big{font:800 clamp(56px,8.4vw,120px)/1 "Inter Tight",sans-serif;color:var(--acc);display:flex;align-items:center;gap:.28em;flex-wrap:wrap}
+h2{font-size:clamp(22px,2.5vw,34px);line-height:1.35;font-weight:700}
+h3{font-size:20px;line-height:1.35;font-weight:700}
+.lab{font-size:13px;color:var(--acc);font-weight:500}
+p.body{max-width:600px;color:var(--ink)}
+.mute{color:var(--mute);font-size:13px}
+.rows>div{border-top:1px solid var(--line);padding:14px 0 16px}.rows b{display:block;font-weight:700}.rows p{color:var(--mute);font-size:14px}
+.slot{display:inline-block;flex:none;width:var(--s,96px);aspect-ratio:1;border-radius:50%;visibility:hidden}
+
+
+/* 구조: 전체샷 아래에 작은 그림 둘, 두 그림 폭의 합 = 전체샷 폭 */
+#p09 .stk{justify-self:end;width:min(100%,calc((100dvh - 168px - 64px)/1.37));display:flex;flex-direction:column;gap:10px}
+#p09 .stk figure{width:100%;display:block;min-height:0;flex:none}
+#p09 .stk img{width:100%;height:auto;max-height:none;position:static;object-fit:fill}
+#p09 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+@media(max-width:860px){main #p09.fit .in{height:auto;min-height:100%}#p09 .stk{width:100%;justify-self:auto;align-self:flex-start;flex:none}#p09 .stk figure{flex:none}#p09 .stk>*{order:0!important}}
+
+/* 수정 가능 구조: 두 사진을 같은 3:4 비율로 */
+.r34 figure{display:block!important;height:auto!important;width:100%;flex:none!important}
+.r34 .im{display:block!important;width:100%!important;height:auto!important;aspect-ratio:3/4;overflow:hidden;position:relative}
+.r34 .im img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}
+.r34 figcaption{margin-top:8px}
+@media(min-width:861px){#p10 .r34{align-items:start!important;align-self:center;max-width:calc((100dvh - 230px)*1.5 + var(--col));justify-self:end;width:100%}}
+
+/* 고정된 주황 원 (움직이지 않음) */
+.dot{display:block;border-radius:50%;background:var(--acc)}
+.im>.dot.tr{position:absolute;right:0;top:0;width:clamp(56px,6vw,96px);aspect-ratio:1;transform:translate(45%,-45%);z-index:1}
+#p02 .dot.mid{width:clamp(64px,10vw,160px);aspect-ratio:1}
+@media(max-width:860px){.im>.dot.tr{width:48px;transform:translate(30%,-30%)}main figure .im:has(.dot) img{object-position:right top}}
+
+/* 낮은 화면(노트북 등)에서도 글이 잘리지 않게 번호와 간격을 화면 높이에 맞춤 */
+.tx>.num{font-size:min(clamp(56px,7.5vw,120px),11vh)}
+@media(min-width:861px) and (max-height:860px){.tx>.num{margin-bottom:6px!important}.tx h2{margin-bottom:8px}.tx .rows{margin-top:10px}.tx .rows>div{padding:6px 0 7px}.tx p.body,.tx .rows p{line-height:1.5}}
+
+/* 조작 그림: 하나의 고정 비율 이미지로 오른쪽에 */
+#p12 .dia{height:100%;width:100%;display:flex;justify-content:flex-end;align-items:center}
+#p12 .dia svg{height:100%;width:auto;max-width:100%;aspect-ratio:1;display:block}
+@media(max-width:860px){#p12 .dia{height:auto;justify-content:center}#p12 .dia svg{width:min(100%,320px);height:auto}main #p12 .in>figure{flex:none}}
+
+/* 앱 화면 두 장: 이름표를 이미지 바로 아래에 */
+.ph{align-items:start!important;align-content:start}
+.ph figure{height:auto!important;display:block!important}
+.ph .im{display:block!important;flex:none!important;height:auto!important;position:relative}
+.ph .im img{position:static!important;width:100%!important;height:auto!important;max-height:none!important}
+.ph figcaption{margin-top:8px}
+@media(min-width:861px){.ph{justify-self:end;width:100%;max-width:calc(2*(100dvh - 168px - 34px)*0.461 + var(--col))}}
+@media(max-width:860px){main .in>.ph{flex:none!important}.ph{width:min(100%,calc((100dvh - var(--phT,560px))*0.461*2 + 10px))}#p13{--phT:600px}#p16{--phT:625px}}
+
+@media(max-width:860px){#p14 .dk{flex:none!important;display:block!important}#p14 .dk .im{display:block;height:auto;flex:none}#p14 .dk .im img{position:static;width:100%;height:auto}}
+#p14 .dk figcaption{align-self:flex-end}
+
+@media(max-width:860px){main #p15.fit .in{height:auto;min-height:100%}#p15 .in>figure{flex:none!important;display:block!important;width:80%}#p15 .in>figure .im{display:block;height:auto;flex:none}#p15 .in>figure .im img{position:static;width:100%;height:auto}}
+
+.kw{list-style:none;margin-top:22px;border-top:1px solid var(--line)}.kw li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.kw b{color:var(--acc);margin-right:6px}
+.qrb{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:12px;color:var(--mute)}
+.qr{width:min(112px,100%);height:auto;display:block}
+@media(max-width:860px){.qrb{display:none}}
+
+@media(max-width:860px){main #p08.fit .in{height:auto;min-height:100%}}
+
+#p08 .gal .c5f img{object-position:5% 50%}
+
+.tx a{color:inherit;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+</style></head><body>
+
+<style>
+#deck{position:absolute;inset:0;height:100dvh;touch-action:pan-y}
+.pg{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;visibility:hidden;background:var(--bg);transform-origin:50% 50%}
+.pg.on{visibility:visible}
+.pg.card{box-shadow:0 0 0 1px var(--line);overflow:hidden}
+/* 글은 단어 단위로 아래에서 올라오고, 나머지는 살짝 떠오르며 나타남 */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.w>span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.8,.2,1) var(--wd,0s)}
+.pg [data-a]{opacity:0;transform:translateY(16px);transition:opacity .6s ease var(--d,0s),transform .8s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.pg.show .w>span{transform:none}
+.pg.show [data-a]{opacity:1;transform:none}
+.pg.hide .w>span{transform:translateY(-110%);transition:transform .35s cubic-bezier(.5,0,.75,0)}
+.pg.hide [data-a]{opacity:0;transform:translateY(-8px);transition:opacity .25s ease,transform .3s ease}
+.pg.hide figure[data-a],.pg.hide .el[data-a]{opacity:1;transform:none}
+.pg .ic[data-a],.pg .dir[data-a]{transform:none}
+#p12 .dir.u[data-a],#p12 .dir.d[data-a]{transform:translateX(-50%)}#p12 .dir.l[data-a],#p12 .dir.r[data-a]{transform:translateY(-50%)}
+#p12 .ic[style*=translateX][data-a]{transform:translateX(-50%)}#p12 .ic[style*=translateY][data-a]{transform:translateY(-50%)}
+:root{--M:clamp(24px,6.5vw,112px);--col:clamp(16px,2vw,28px);--sun:clamp(56px,6.2vw,96px);--gapT:clamp(36px,7vh,80px)}
+.in{max-width:1600px;min-height:100%;margin:0 auto;padding:clamp(76px,11vh,112px) var(--M) 136px;display:flex;flex-direction:column}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,88px);align-items:center}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,88px);align-items:end}
+.stack{display:flex;flex-direction:column;gap:14px}
+figure{position:relative;width:fit-content;max-width:100%}
+figure img{max-height:74vh}figcaption{font-size:13px;color:var(--mute);margin-top:10px}
+.sun{position:fixed;left:0;top:0;width:100px;height:100px;border-radius:50%;background:var(--acc);z-index:5;pointer-events:none;transform-origin:0 0;will-change:transform}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:16px;padding:14px var(--M) calc(18px + env(safe-area-inset-bottom));background:var(--bg)}
+nav .brand{font:500 13px "Inter Tight",sans-serif;margin-right:auto}
+header{position:fixed;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:22px var(--M);font:500 13px "Inter Tight","Noto Sans KR",sans-serif;pointer-events:none;background:var(--bg)}
+header span{overflow:hidden;display:inline-block}
+nav .n{border:0;width:auto;height:44px;padding:0 6px;border-radius:0;font:500 13px "Inter Tight",sans-serif}
+/* 목차: 지금 장이 카드로 작아져 아래로 내려가고, 위에 장 이름들이 단어처럼 올라옴 */
+#idx{position:fixed;inset:0;z-index:8;overflow-y:auto;visibility:hidden;pointer-events:none;padding:clamp(76px,11vh,112px) var(--M) 44vh}
+#idx.open{visibility:visible;pointer-events:auto}
+#idx ol{list-style:none;max-width:1600px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--col)}
+#idx li{border-top:1px solid var(--line);transform-origin:left;transform:scaleX(0);transition:transform .45s cubic-bezier(.46,0,.09,.99) var(--d)}
+#idx .w>span{transition-duration:.55s}
+#idx.show li{transform:none}
+#idx button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:16px;align-items:baseline;width:100%;padding:12px 0 14px;font-size:clamp(17px,1.7vw,22px);font-weight:700}
+#idx button small{font:500 13px "Inter Tight",sans-serif;color:var(--mute);width:22px;flex:none}
+#idx button:hover,#idx button:focus-visible{color:var(--acc)}
+#idx button.cur{color:var(--acc)}
+#idx.show .w>span{transform:none}
+#idx.hide .w>span{transform:translateY(-110%);transition:transform .35s cubic-bezier(.5,0,.75,0)}
+#idx.hide li{transform:none}
+@media(max-width:860px){#idx ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#idx ol{grid-template-columns:minmax(0,1fr)}}
+#sec{all:unset;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--mute);padding:6px 0}
+#sec:hover,#sec:focus-visible,#sec[aria-expanded=true]{color:var(--ink)}
+#sec svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .5s cubic-bezier(.46,0,.09,.99)}
+#sec[aria-expanded=true] svg{transform:rotate(180deg)}
+.pg.peek{cursor:pointer}
+#cur{position:fixed;inset:0;z-index:9;background:var(--bg);pointer-events:none}
+nav .n{font:500 13px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;color:var(--mute)}
+nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+nav button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+nav button:disabled{opacity:.3;cursor:default}
+nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
+@media(max-width:860px){.in{padding-top:72px}}
+</style>
+<main id="deck">
+<style>
+/* 레이아웃: 참고 포트폴리오처럼 장마다 다른 잡지 구성. 컴퓨터는 24칸 x 12줄 격자 위에 요소를 놓고, 휴대폰은 위에서 아래로 쌓음 */
+main .in{max-width:none}
+.big{font-size:var(--fs,clamp(56px,8vw,128px));display:block;white-space:nowrap}
+.big .slot{display:inline-block;vertical-align:middle;margin:0 .18em;position:relative;top:-.06em}
+.vert{writing-mode:vertical-rl;white-space:nowrap}
+.num{font:800 clamp(56px,7.5vw,120px)/1 "Inter Tight",sans-serif;color:var(--acc)}
+.tx{font-size:14px;line-height:1.6}.tx p.body{font-size:14px}
+.tx h2{font-size:clamp(20px,1.9vw,28px);margin-bottom:14px}
+.tx .lab{display:block;margin-bottom:10px}.tx .rows{margin-top:18px}.tx p.body+p.body{margin-top:10px}
+.tx .rows>div{padding:9px 0 10px}.tx .rows p{font-size:13px}
+.im{position:relative;display:inline-block;max-width:100%}
+.im img{display:block}
+.slot.tl,.slot.tr,.slot.bl,.slot.br{position:absolute;--s:clamp(56px,6vw,96px);z-index:1}
+.slot.tl{left:0;top:0;transform:translate(-45%,-45%)}.slot.tr{right:0;top:0;transform:translate(45%,-45%)}
+.slot.br{right:0;bottom:0;transform:translate(45%,45%)}.slot.bl{left:0;bottom:0;transform:translate(-45%,45%)}
+.big .slot{--s:.72em}
+figure figcaption{font-size:12px}
+.slot.mo{display:none}
+@media(max-width:860px){
+ main .in{height:auto;min-height:100%}
+ main .pg.fit .in{height:100%}
+ .big{order:-2}.tx,.k{order:0}main figure,.ph,.duo,.gal,.stage,.th,.el,.sw{order:1}
+ #p01 figure:not(.m-hide){order:-1}#p23 figure{order:-1}
+ main figure .im{flex:1 1 0;min-height:0;width:100%;position:relative;display:block}
+ main figure .im img{position:absolute;left:0;top:0;width:100%;height:100%;max-height:none;object-fit:contain;object-position:left top}
+ main figure .im:has(.slot) img{object-position:right top}
+ main figure .im .slot.tr{transform:translate(30%,-30%)}
+ #p05 figure,#p20 figure,#p08 figure{display:block}#p20 .el figure .im,#p08 .gal figure .im{position:static}
+ main .in>figure,main .in>.ph,main .in>.duo,main .in>.gal{flex:1 1 0;min-height:140px}
+ main .pg:not(.fit) .in>figure{flex:none}
+ #p05 .in>figure{flex:none;min-height:0}
+ .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ph figure{height:100%;min-height:0}.duo figure{height:100%}
+ #p01 .in>figure.m-hide{display:none}
+ .duo{display:grid!important;grid-template-columns:1fr 1fr!important;align-items:stretch!important}.duo figure{margin-top:0!important;min-height:0}
+}
+
+@media(min-width:861px){
+ main .in{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));column-gap:var(--col);height:100dvh;min-height:0;padding:76px var(--M) 92px}
+ main .in>*{grid-area:var(--a);min-height:0;min-width:0}
+ main figure.fh,main figure.fw{height:100%;width:100%;max-width:none}
+ .fh{height:100%}.fh .im{height:100%}.fh img{height:100%;width:auto;max-height:none;max-width:none}
+ .fw .im{width:100%}.fw img{width:100%;height:auto;max-height:none}
+ figure.fh,figure.fw{display:flex;flex-direction:column;align-items:var(--jx,flex-start)}
+ figure.fw{justify-content:var(--jy,center)}
+ figure.fh figcaption{flex:none}figure.fh .im{flex:1 1 0;min-height:0}
+ .self-end{align-self:end}.self-c{align-self:center}.right{text-align:right;justify-self:end}
+}
+@media(max-width:860px){
+ main .in{display:flex;flex-direction:column;gap:18px;height:100%;min-height:0;padding:70px var(--M) 84px}
+ main .in>*{flex:none}
+ .vert{writing-mode:horizontal-tb}
+ .big,.vert{--fs:clamp(48px,14vw,72px)!important}
+ .num{font-size:44px;display:none}
+ main figure{flex:1 1 0;min-height:80px;display:flex;flex-direction:column;align-items:flex-start;width:100%}
+ main figure .im{flex:1 1 0;min-height:0;display:flex}
+ main figure img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;object-position:left top}
+ .tx h2{font-size:20px;margin-bottom:8px}.tx .rows{margin-top:8px}.tx .rows>div{padding:6px 0 7px}.tx p.body,.tx .rows p{font-size:13px;line-height:1.5}
+ .duo{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo figure{min-height:0}
+ .m-hide{display:none}
+ .slot.tl,.slot.tr,.slot.bl,.slot.br{--s:48px}
+}
+</style>
+
+<!-- 01 표지: 세로 단어, 가운데 큰 사진, 원은 사진 왼쪽 위 모서리 -->
+<section class="pg fit" id="p01" data-n="표지"><div class="in">
+<div class="tx self-end" style="--a:6/13/13/21"><span class="lab">컨셉</span><h2>하루의 하늘을<br>방 안으로 옮겨 오는<br>조명</h2><ol class="kw"><li><b>1.</b> 현재 하늘의 모습으로</li><li><b>2.</b> 한 장의 그림을 보듯이</li><li><b>3.</b> 원할 때에 석양과 일출을 감상하는</li></ol><p class="mute" style="margin-top:18px">임용민<br>2023220003</p></div>
+<div class="big" style="--a:1/13/3/25;--fs:clamp(64px,8.6vw,136px)">sola luna</div>
+<figure class="fh" style="--a:1/1/13/12"><div class="im"><img src="img/cover.jpg" alt="어두운 방 수납장 위에서 주황빛으로 켜진 SOLA LUNA 조명"></div></figure>
+<div class="qrb self-end" style="--a:9/22/13/25"><svg class="qr" viewBox="-2 -2 37 37" role="img" aria-label="휴대폰으로 이 사이트 열기 QR"><rect x="-2" y="-2" width="37" height="37" fill="var(--bg)"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM22 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM3 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM29 14h1v1h-1zM31 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM32 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM32 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM10 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM13 31h1v1h-1zM16 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM24 32h1v1h-1zM27 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1z" fill="var(--ink)"/></svg><span>휴대폰으로 보기</span></div>
+</div></section>
+
+<!-- 02 이름: 해와 달 사이의 원 -->
+<style>
+#p02 .slot.mid{--s:clamp(64px,10vw,160px)}
+@media(max-width:860px){#p02 .in{justify-content:center}}
+</style>
+<section class="pg" id="p02" data-n="sola luna"><div class="in">
+<div class="big" style="--a:1/1/5/14;--fs:clamp(96px,15vw,240px)">sola</div>
+<div class="self-c" style="--a:5/11/9/15;justify-self:center"><span class="dot mid"></span></div>
+<div class="big self-end right" style="--a:8/12/13/25;--fs:clamp(96px,15vw,240px)">luna</div>
+<div class="tx self-end" style="--a:10/1/13/9"><p class="body">SOLA는 해(Sol), LUNA는 달(Luna)에서 따온 이름입니다. 낮에는 해를, 밤에는 달빛을 따라 하나의 원이 오르내립니다.</p></div>
+</div></section>
+
+<!-- 03 의도: 왼쪽 위 단어, 오른쪽 글, 아래 사진과 모서리 원 -->
+<section class="pg fit" id="p03" data-n="의도"><div class="in">
+<div class="big" style="--a:1/1/3/13">intent</div>
+<div class="tx" style="--a:4/1/13/9"><span class="lab">컨셉</span><h2>실내에서도 하루의 흐름을 느끼게 한다</h2>
+<p class="body">하늘은 늘 머리 위에 있지만 평소에는 잘 의식하지 않습니다. 그러다 가끔 일출이나 노을을 마주하면 한동안 멈춰 서서 바라보게 됩니다.</p>
+<p class="body">우리 주변의 사물도 그저 하나의 물건으로 있다가, 어느 순간 남긴 인상 하나로 나에게 특별한 의미가 됩니다.</p>
+<p class="body">그래서 하늘의 흐름을 하나의 주목할 대상으로 삼아 제품에 담고자 했습니다.</p></div>
+<figure class="fh" style="--a:1/13/13/25;--jx:flex-end"><div class="im"><img src="img/intent.jpg" alt="큰 창 너머 바다 위로 보름달이 뜬 어두운 실내"></div></figure>
+</div></section>
+
+<!-- 04 키워드: 큰 번호 세 개 -->
+<style>#p04 .k p{color:var(--mute);font-size:13px;margin-top:6px}#p04 .k h3{margin-top:12px}</style>
+<section class="pg" id="p04" data-n="키워드"><div class="in">
+<div class="big" style="--a:1/1/3/17">keywords</div>
+<div class="tx" style="--a:4/1/7/13"><span class="lab">컨셉</span><h2>하루의 하늘을 방 안으로 옮겨 오는 조명</h2></div>
+<div class="k" style="--a:8/1/13/9"><div class="num">1.</div><h3>현재 하늘의 모습으로</h3><p>지금 이 순간, 내가 있는 곳의 해와 달을 그대로 따라갑니다.</p></div>
+<div class="k" style="--a:8/9/13/17"><div class="num">2.</div><h3>한 장의 그림을 보듯이</h3><p>부드러운 그라데이션으로 프레임을 한 장의 그림처럼 봅니다.</p></div>
+<div class="k" style="--a:8/17/13/25"><div class="num">3.</div><h3>원할 때에 석양과 일출을 감상하는</h3><p>하루를 앞당겨 보고 싶은 노을과 해돋이를 봅니다.</p></div>
+</div></section>
+
+<!-- 05 키워드 1: 왼쪽 큰 단어와 글, 오른쪽 그래프와 번호 -->
+<style>
+#chart{width:100%;height:clamp(180px,32vh,300px);display:block;overflow:visible}
+#chart text{font:12px "Noto Sans KR",sans-serif;fill:var(--mute)}
+#p05 .ch{width:100%}
+@media(max-width:860px){#p05 .ch{flex:none}#chart{height:170px}}
+</style>
+<section class="pg" id="p05" data-n="키워드 1"><div class="in">
+<div class="big" style="--a:1/1/3/13">sky</div>
+<div class="tx" style="--a:4/1/13/11"><div class="num" style="margin-bottom:14px">1.</div><span class="lab">키워드 1. 실시간 하늘</span><h2>해의 고도를 따라<br>오르내리는 원판</h2>
+<p class="body">원판 높이는 해를 따릅니다. 일출과 일몰에는 바닥, 정오에는 맨 위에 있고, 밤에는 해가 깊이 질수록 다시 올라갑니다.</p>
+<div class="rows"><div><b>원판 높이</b><p>해 고도 ÷ 오늘의 최고 고도 (밤에는 지평선 아래 깊이)</p></div>
+<div><b>두 LED 스틱</b><p>위는 하늘, 아래는 지평선 색을 따로 보여 줍니다.</p></div>
+<div><b>달</b><p>밤에 달이 떠 있으면 달밤, 없으면 그믐밤의 빛</p></div></div></div>
+<figure class="ch self-c" style="--a:4/13/11/25"><svg id="chart" role="img" aria-label="오늘 서울 기준 하루 동안의 원판 높이"></svg><figcaption id="chartCap">오늘 서울 기준 원판 높이</figcaption></figure>
+
+</div></section>
+
+<!-- 06 키워드 2: 위 가운데 단어, 왼쪽 사진, 가운데 글, 오른쪽 번호 -->
+<section class="pg fit" id="p06" data-n="키워드 2"><div class="in">
+<div class="big" style="--a:1/14/3/25">frame</div>
+<figure class="fh" style="--a:1/1/13/13"><div class="im"><img src="img/kw2.jpg" alt="나무 수납장 위에 놓여 주황빛 원판을 보여 주는 조명 정면"></div></figure>
+<div class="tx" style="--a:4/14/13/22"><div class="num" style="margin-bottom:14px">2.</div><span class="lab">키워드 2. 한 장의 그림을 보듯이</span><h2>프레임 안의 하늘을<br>한 장의 그림처럼 감상합니다</h2>
+<p class="body">중앙의 원과 위아래로 나눠진 LED를 통해 해와 달의 색과 하늘의 색을 감상할 수 있습니다.</p>
+<div class="rows"><div><b>프레임</b><p>기계는 몸체 안에 숨기고 원판과 빛만 보이게 했습니다.</p></div>
+<div><b>그라데이션</b><p>위쪽 빛과 아래쪽 빛이 아크릴 안에서 섞입니다.</p></div>
+<div><b>여섯 장의 그림</b><p>시간대마다 다른 색 조합을 씁니다.</p></div></div></div>
+
+</div></section>
+
+<!-- 07 키워드 3: 왼쪽 사진, 오른쪽 위 단어, 아래 번호 -->
+<section class="pg fit" id="p07" data-n="키워드 3"><div class="in">
+<figure class="fh" style="--a:1/13/13/25;--jx:flex-end"><div class="im"><img src="img/kw3.jpg" alt="손으로 옆면 손잡이를 밀자 보랏빛 원판이 켜진 조명"></div></figure>
+<div class="big" style="--a:1/1/3/13">sunset</div>
+<div class="tx" style="--a:4/1/13/9"><div class="num" style="margin-bottom:14px">3.</div><span class="lab">키워드 3. 원할 때에 석양과 일출을 감상하는</span><h2>보고 싶은 때의 하늘로<br>시간을 앞당깁니다</h2>
+<p class="body">조이스틱을 오른쪽으로 밀면 하루가 빠르게 흘러 노을과 해돋이를 언제든 볼 수 있습니다.</p>
+<div class="rows"><div><b>오른쪽으로 밀면</b><p>최대 1분에 하루까지 빨라져 원판과 빛이 함께 움직입니다.</p></div>
+<div><b>위아래로 밀면</b><p>빛의 밝기를 바꿉니다. 손을 떼도 그 밝기를 기억합니다.</p></div>
+<div><b>다시 지금으로</b><p>왼쪽으로 늦추면 지금 시각으로 돌아옵니다.</p></div></div></div>
+
+</div></section>
+
+<!-- 08 컨셉 A: 단어와 사진 다섯 장이 한 줄 -->
+<style>
+#p08 .gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--col);align-content:center;height:100%}
+#p08 .gal figure{width:100%;height:auto;aspect-ratio:3/4;min-height:0;overflow:hidden}
+#p08 .gal img{width:100%;height:100%;max-height:none;object-fit:cover}
+@media(max-width:860px){#p08 .gal{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;grid-auto-flow:row;gap:8px;height:auto}#p08 .gal figure{width:100%;height:auto;aspect-ratio:3/4}#p08 .gal img{width:100%;height:100%;object-fit:cover}}
+</style>
+<section class="pg fit" id="p08" data-n="컨셉 A"><div class="in">
+<div class="big" style="--a:1/1/3/17">concept A</div>
+<div class="gal" style="--a:3/1/13/25">
+<figure class="c5f"><img src="img/c7.jpg" alt="침대에 기대 앉은 사람이 손을 뻗어 조명 옆면 손잡이를 미는 모습"></figure>
+<figure style="--r:.746"><img src="img/c1.jpg" alt="밤 창가에 놓여 보랏빛 원판이 켜진 조명"></figure>
+<figure style="--r:.805"><img src="img/c2.jpg" alt="나무 수납장 위 주황빛 조명 정면"></figure>
+<figure style="--r:.577"><img src="img/c3.jpg" alt="어두운 방 수납장 위에 켜진 조명"></figure>
+<figure style="--r:.746"><img src="img/c4.jpg" alt="손잡이를 미는 손과 보랏빛 원판"></figure>
+</div></div></section>
+<section class="pg" id="p08b" data-n="하드웨어 디자인"><div class="in">
+<div class="big" style="--a:1/1/3/13">hardware</div>
+<div class="tx" style="--a:1/13/3/25;align-self:end"><h2>키워드를 하드웨어의<br>네 가지 요소로 옮겼습니다</h2></div>
+<div class="tx" style="--a:4/1/13/7"><div class="num" style="font-size:clamp(40px,4vw,64px);margin-bottom:10px">Mood</div><span class="lab">키워드 1. 현재 하늘의 모습으로</span><p class="body">방 안에 놓인 작은 하늘입니다. 낮에는 따뜻한 햇빛, 밤에는 푸른 달빛으로 공간의 분위기를 바꿉니다.</p></div>
+<div class="tx" style="--a:4/7/13/13"><div class="num" style="font-size:clamp(40px,4vw,64px);margin-bottom:10px">Shape</div><span class="lab">키워드 2. 한 장의 그림을 보듯이</span><p class="body">세로로 긴 사각 프레임 안에 원판 하나만 두어, 액자 속 그림처럼 보이게 했습니다.</p></div>
+<div class="tx" style="--a:4/13/13/19"><div class="num" style="font-size:clamp(40px,4vw,64px);margin-bottom:10px">Detail</div><span class="lab">키워드 3. 원할 때에 석양과 일출을 감상하는</span><p class="body">옆면의 평면 조이스틱 손잡이를 밀어 시간을 앞당기고 밝기를 바꿉니다.</p></div>
+<div class="tx" style="--a:4/19/13/25"><div class="num" style="font-size:clamp(40px,4vw,64px);margin-bottom:10px">CMF</div><span class="lab">키워드 2. 한 장의 그림을 보듯이</span><p class="body">원목 살과 반투명 백색 아크릴 5T를 썼습니다. 아크릴이 위쪽 빛과 아래쪽 빛을 부드럽게 섞습니다.</p></div>
+</div></section>
+
+
+<!-- 09 구동 구조: 원이 단어 앞, 왼쪽 큰 그림, 가운데 글, 오른쪽 작은 그림 둘 -->
+<section class="pg fit" id="p09" data-n="구동 구조"><div class="in">
+<div class="big" style="--a:1/1/3/17">structure</div>
+
+<div class="tx" style="--a:4/1/13/9"><h2>전체 구조, 작동 조립 구조를 설계했습니다.</h2>
+<p class="body">몸체, 프레임, 원판, 구동부를 따로 만들어 조립하고, 다시 분해해 고칠 수 있게 설계했습니다.</p>
+<div class="rows"><div><b>모터와 리니어 모듈</b><p>28H30 스테퍼 모터와 TMC2209 드라이버로 원판을 137mm 오르내립니다. 리밋 스위치로 원점을 잡습니다.</p></div>
+<div><b>평면 조이스틱 + 모터 고정부</b><p>HW-504 조이스틱을 바탕으로 옆면에서 평면으로 미는 손잡이를 만들었습니다. AI를 활용해서 기본 구조를 제작한 후 실제 설계에 추가했습니다.</p></div>
+<div><b>화면과 같은 움직임</b><p>모터는 앱의 원과 같은 규칙으로 목표 높이를 따라가 부드럽게 멈춥니다.</p></div></div></div>
+<div class="stk" style="--a:1/11/13/25">
+<figure><img src="img/st1.jpg" alt="조명 몸체와 구동부를 펼친 분해 구조 3D 모델"><figcaption>전체 조립 구조</figcaption></figure>
+<div class="pair"><figure><img src="img/st2.jpg" alt="평면 조이스틱 구조"></figure><figure><img src="img/st3.jpg" alt="모터 고정부 구조"></figure></div>
+</div></section>
+
+<!-- 10 개폐: 왼쪽 위 단어와 원, 사진 둘 엇갈림, 오른쪽 글 -->
+<section class="pg fit" id="p10" data-n="수정 가능 구조"><div class="in">
+<div class="big" style="--a:1/1/3/13">open</div>
+<div class="duo r34" style="--a:1/11/13/25;display:grid;grid-template-columns:1fr 1fr;gap:var(--col);align-items:stretch">
+<figure class="fw"><div class="im"><img src="img/open1.jpg" alt="충전부 덮개를 열어 보이는 전원부와 배선"></div><figcaption>충전부 개폐</figcaption></figure>
+<figure class="fw"><div class="im"><img src="img/open2.jpg" alt="조립식 몸체를 열어 보이는 내부 회로"></div><figcaption>조립식 몸체와 내부 회로</figcaption></figure></div>
+<div class="tx" style="--a:4/1/13/9"><h2>열어서 고치고,<br>코드는 바로 바꿉니다</h2>
+<div class="rows"><div><b>충전부 개폐</b><p>충전부 덮개를 열면 USB-C 전원부와 배선에 바로 닿아 연결을 직접 고칠 수 있습니다.</p></div>
+<div><b>조립식 몸체</b><p>몸체를 조립식으로 만들어 언제든 분해하고 내부 회로를 고치거나 부품을 바꿀 수 있습니다.</p></div>
+<div><b>ESP32 실시간 코드 수정</b><p>전등 와이파이로 새 코드를 무선으로 올리고, 앱의 로그 창에서 시리얼 내용을 보며 명령을 보냅니다.</p></div></div></div>
+</div></section>
+
+<!-- 11 제품 흐름: 단어와 세 단계 -->
+<style>@media(max-width:860px){#p08b .num{display:block}}
+#p11 .st h3{margin:4px 0 6px}#p11 .st .rows{margin-top:6px}#p11 .st .rows>div{padding:8px 0 9px}#p11 .st .rows p{font-size:13px}</style>
+<section class="pg" id="p11" data-n="제품 흐름"><div class="in">
+<div class="big" style="--a:1/1/3/9;align-self:center">start</div>
+<div class="tx" style="--a:1/9/3/25;align-self:center"><h2>전원을 켜면 스스로 자리를 잡고<br>지금 하늘을 보여 줍니다</h2></div>
+<div class="tx st" style="--a:4/1/13/9"><div class="num" style="font-size:clamp(44px,4.5vw,72px)">1.</div><span class="lab">주황빛으로 시작</span><h3>전원 연결</h3><div class="rows">
+<div><b>USB-C 전원</b><p>9V 전원을 꽂으면 바로 켜집니다.</p></div>
+<div><b>주황빛 숨쉬기</b><p>링과 위아래 빛이 주황색으로 천천히 밝아졌다 어두워지며 준비 중임을 알립니다.</p></div>
+<div><b>시각 읽기</b><p>시계 모듈에 저장된 시각을 읽고, 인터넷이 연결되면 시간을 다시 맞춥니다.</p></div></div></div>
+<div class="tx st" style="--a:4/9/13/17"><div class="num" style="font-size:clamp(44px,4.5vw,72px)">2.</div><span class="lab">원점 잡기</span><h3>시작 지점 찾기</h3><div class="rows">
+<div><b>맨 아래로</b><p>원판이 바닥의 스위치에 닿을 때까지 빠르게 내려갑니다.</p></div>
+<div><b>한 번 더 확인</b><p>3mm 올라갔다가 천천히 다시 내려와 정확한 0 위치를 잡습니다.</p></div>
+<div><b>매일 새벽 3시</b><p>하루에 한 번 같은 방법으로 위치를 다시 맞춥니다.</p></div></div></div>
+<div class="tx st" style="--a:4/17/13/25"><div class="num" style="font-size:clamp(44px,4.5vw,72px)">3.</div><span class="lab">조작 시작</span><h3>초기 세팅 끝</h3><div class="rows">
+<div><b>떠오르기</b><p>원판이 3초 동안 가운데까지 떠올라 잠시 머뭅니다.</p></div>
+<div><b>지금 하늘로</b><p>2.5초 동안 지금 해의 높이로 옮겨 가고, 빛도 지금 하늘의 색으로 서서히 켜집니다.</p></div>
+<div><b>조작 가능</b><p>이때부터 조이스틱과 앱으로 시간과 빛을 다룰 수 있습니다.</p></div></div></div>
+</div></section>
+<style>@media(max-width:860px){#p11 .num{display:block}}</style>
+
+<!-- 12 조작 방식: 원이 곧 조이스틱 -->
+<style>
+#p12 .stage{position:relative;height:100%;aspect-ratio:1;max-width:100%;justify-self:center}
+#p12 .joy{position:absolute;left:32%;top:32%;width:36%;aspect-ratio:1}
+#p12 .joy .dot{position:absolute;inset:0;border-radius:50%;background:var(--acc)}
+#p12 .ic{position:absolute;z-index:7;fill:#FAF4E6}
+#p12 .dir{position:absolute;display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px;white-space:nowrap}
+#p12 .dir i{display:block;background:var(--line);flex:none}
+#p12 .dir.u{left:50%;top:0;transform:translateX(-50%);flex-direction:column}
+#p12 .dir.d{left:50%;bottom:0;transform:translateX(-50%);flex-direction:column-reverse}
+#p12 .dir.l{left:0;top:50%;transform:translateY(-50%)}
+#p12 .dir.r{right:0;top:50%;transform:translateY(-50%);flex-direction:row-reverse}
+#p12 .dir.u i,#p12 .dir.d i{width:1px;height:44px}
+#p12 .dir.l i,#p12 .dir.r i{height:1px;width:40px}
+
+
+@media(max-width:860px){#p12 .stage{height:auto;width:min(100%,300px);align-self:center}#p12 .dir{font-size:13px;gap:8px}#p12 .dir.u i,#p12 .dir.d i{height:24px}#p12 .dir.l i,#p12 .dir.r i{width:18px}}
+</style>
+<section class="pg" id="p12" data-n="조작 방식"><div class="in">
+<div class="big" style="--a:1/1/3/13">control</div>
+<div class="tx" style="--a:4/1/13/9"><h2>밀고 누르는 것만으로<br>시간과 빛을 다룹니다</h2><p class="body">전등의 조이스틱과 앱 화면의 원은 똑같이 움직입니다. 한쪽을 밀면 다른 쪽도 따라 움직입니다.</p>
+<div class="rows">
+<div><b>위로 밀면 밝게</b><p>빛이 밝아집니다. 손을 떼면 그 밝기를 기억합니다.</p></div>
+<div><b>아래로 밀면 어둡게</b><p>빛이 어두워집니다.</p></div>
+<div><b>오른쪽으로 밀면 빠르게</b><p>시간이 빨라집니다. 최대 1440배, 하루가 1분에 지나갑니다. 손을 떼도 그 속도를 유지합니다.</p></div>
+<div><b>왼쪽으로 밀면 천천히</b><p>시간이 느려집니다. 1배가 되면 지금 시각으로 돌아옵니다.</p></div>
+</div></div>
+<figure class="dia" style="--a:2/11/13/25">
+<svg viewBox="0 0 460 460" role="img" aria-label="주황 원 조이스틱. 위로 밀면 밝게, 아래로 밀면 어둡게, 왼쪽은 천천히, 오른쪽은 빠르게">
+<g stroke="var(--line)" stroke-width="1.5"><line x1="230" y1="96" x2="230" y2="132"/><line x1="230" y1="328" x2="230" y2="364"/><line x1="96" y1="230" x2="132" y2="230"/><line x1="328" y1="230" x2="364" y2="230"/></g>
+<circle cx="230" cy="230" r="86" fill="var(--acc)"/>
+<g fill="#FAF4E6">
+<path transform="translate(222,170) scale(1.6)" d="M4.25 0h1.5v4.25H10v1.5H5.75V10h-1.5V5.75H0v-1.5h4.25Z"/>
+<path transform="translate(222,282) scale(1.6)" d="M0 4.25h10v1.5H0Z"/>
+<path transform="translate(264,222) scale(1.6)" d="M0 0 8 5 0 10ZM8 0 16 5 8 10Z"/>
+<path transform="translate(170,222) scale(1.6)" d="M16 0 8 5 16 10ZM8 0 0 5 8 10Z"/>
+</g>
+<g fill="var(--ink)" font-family="Noto Sans KR, sans-serif" font-weight="700" font-size="15">
+<text x="230" y="82" text-anchor="middle">밝게</text>
+<text x="230" y="392" text-anchor="middle">어둡게</text>
+<text x="84" y="236" text-anchor="end">천천히</text>
+<text x="376" y="236" text-anchor="start">빠르게</text>
+</g></svg></figure></div></section>
+
+<!-- 13 메인 UI: 세로 단어, 글, 화면 두 장 -->
+<style>.ph{display:grid;grid-template-columns:1fr 1fr;gap:var(--col);height:100%;align-items:start}.ph figure{height:100%;min-height:0;display:flex;flex-direction:column}.ph .im{flex:1 1 0;min-height:0}.ph img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:left top}
+@media(max-width:860px){.ph{flex:1 1 0;min-height:0;height:auto}}</style>
+<section class="pg fit" id="p13" data-n="메인 UI"><div class="in">
+<div class="big" style="--a:1/1/3/13">main ui</div>
+<div class="tx" style="--a:4/1/13/9"><span class="lab">키워드 1. 실시간 하늘</span><h2>하나의 원이<br>전등 원판과 같이 움직입니다</h2>
+<p class="body">큰 원은 전등 원판과 같은 높이로 오르내리고, 해가 지면 SOLA가 LUNA로 바뀝니다.</p>
+<div class="rows"><div><b>큰 글자</b><p>해 질 녘에 SOLA와 LUNA가 양옆으로 흩어졌다 바뀝니다.</p></div>
+<div><b>시각과 하루 눈금</b><p>바늘 아래로 하루 눈금이 흐르고, 해가 뜬 시간은 진하게 보입니다.</p></div>
+<div><b>위쪽 버튼 세 개</b><p>로그, 색, 위치. 모든 설정에 두 번 안에 닿습니다.</p></div></div></div>
+<div class="ph" style="--a:1/13/13/25"><figure><div class="im"><img src="img/main_day.webp" alt="낮 12시 30분의 앱 메인 화면"></div><figcaption>낮 12:30</figcaption></figure><figure><div class="im"><img src="img/main_night.webp" alt="밤 11시 30분의 앱 메인 화면"></div><figcaption>밤 23:30</figcaption></figure></div>
+</div></section>
+
+<!-- 14 시간과 밝기: 오른쪽 위 단어, 넓은 조작부 이미지, 아래 글 -->
+
+
+<!-- 15 위치: 왼쪽 화면과 모서리 원, 위 글, 아래 큰 단어 -->
+<section class="pg fit" id="p15" data-n="위치 시스템"><div class="in">
+<figure class="fh" style="--a:1/1/13/12"><div class="im"><img src="img/loc.webp" alt="앱의 위치 설정 창"></div><figcaption>위치 창</figcaption></figure>
+<div class="tx" style="--a:4/14/13/20"><span class="lab">키워드 1의 파생 기능</span><h2>내가 있는 곳의<br>해와 달을 계산합니다</h2>
+<p class="body">앱의 위치 버튼에서 도시를 바꾸면 그곳의 해와 달을 다시 계산해 전등이 바로 바뀝니다.</p></div>
+<div class="tx" style="--a:4/20/13/25"><div class="rows" style="margin-top:0"><div><b>도시 여덟 곳</b><p>서울, 도쿄, 런던, 뉴욕 등 여덟 곳 중에서 고릅니다.</p></div>
+<div><b>직접 입력</b><p>위도, 경도, 시간대를 숫자로 넣습니다.</p></div>
+<div><b>전등에 저장</b><p>고른 위치는 전등에 저장되어 껐다 켜도 그대로입니다.</p></div></div></div>
+<div class="big" style="--a:1/14/3/25">location</div>
+</div></section>
+
+<!-- 16 빛의 색: 왼쪽 위 단어와 글, 오른쪽 화면 두 장 -->
+<section class="pg fit" id="p16" data-n="빛의 색 커스텀 기능"><div class="in">
+<div class="big" style="--a:1/1/3/13">color</div>
+<div class="tx" style="--a:4/1/13/9"><span class="lab">키워드 2의 파생 기능</span><h2>시간대마다 빛의 색을<br>직접 정합니다</h2>
+<p class="body">색 버튼을 누르면 조명의 색을 하나하나 설정할 수 있습니다. 기본으로 설정된 값이 있으나, 본인이 바라본 하늘의 색을 조명에 담을 수 있도록 했습니다.</p>
+<div class="rows"><div><b>전등의 각 부분을 상징하는 원과 호</b><p>원은 원판 링, 위아래 호는 위쪽 빛과 아래쪽 빛입니다. 바꾼 색을 참고할 수 있습니다.</p></div>
+<div><b>시간대마다 설정</b><p>바꾸면 점과 색이 부드럽게 넘어갑니다.</p></div>
+<div><b>R, G, B와 밝기</b><p>막대 색이 조절하는 색입니다. 저장하면 전등에 남습니다.</p></div></div></div>
+<div class="ph" style="--a:1/13/13/25"><figure><div class="im"><img src="img/color_day.webp" alt="낮 화면에서 원판 링을 고른 색 설정 화면"></div><figcaption>낮, 원판 링 선택</figcaption></figure><figure><div class="im"><img src="img/color_night.webp" alt="밤 화면의 달밤 색 설정 화면"></div><figcaption>밤, 달밤 색</figcaption></figure></div>
+</div></section>
+<section class="pg fit" id="p14" data-n="앱 조작 방법"><div class="in">
+<div class="big" style="--a:1/1/3/13">control</div>
+<figure class="fw dk" style="--a:3/11/12/25;--jx:flex-end"><div class="im"><img src="img/dock.webp" alt="휴대폰 앱 아래쪽 조작부. 조이스틱, 시각, 하루 눈금"></div><figcaption>앱 아래쪽 조작부</figcaption></figure>
+<div class="tx" style="--a:4/1/13/9"><span class="lab">키워드 3의 파생 기능</span><h2>조이스틱 하나로<br>시간과 밝기를 조절합니다</h2><p class="body">전등의 조이스틱과 화면의 조이스틱은 같은 규칙으로 움직입니다.</p>
+<div class="rows"><div><b>좌우는 시간 속도</b><p>오른쪽은 최대 1분에 하루, 왼쪽은 지금 시각으로 조절합니다.</p></div>
+<div><b>위아래는 밝기</b><p>위는 밝게, 아래는 어둡게. 조이스틱 둘레 주황 선이 밝기입니다.</p></div>
+<div><b>하루 눈금</b><p>끌어도 같은 조작이 되고, 앞당긴 만큼 주황 선이 찹니다.</p></div></div></div>
+</div></section>
+
+<!-- 17 디터 람스: 왼쪽 큰 이미지, 가운데 글, 오른쪽 세로 단어 -->
+<section class="pg fit" id="p17" data-n="디자인 레퍼런스"><div class="in">
+<figure class="fw" style="--a:1/1/13/13"><div class="im"><img src="img/braun.webp" alt="Braun system 14 오디오 포스터"></div><figcaption>참고 이미지: Braun system14 포스터 (Roots)</figcaption></figure>
+<div class="tx" style="--a:4/14/13/22"><h2>Braun 오디오에서<br>조작 방식을 가져왔습니다</h2><h3>심플하면서 강조될 부분은 강하게 잡는 디자인</h3>
+<div class="rows"><div><b>원 단추 → 위쪽 버튼 세 개</b><p>로그, 색, 위치를 같은 크기의 원 안에 넣었습니다.</p></div>
+<div><b>가는 눈금 슬라이더 → 하루 눈금과 색 슬라이더</b><p>가는 선, 짧은 눈금, 납작한 손잡이를 따랐습니다.</p></div>
+<div><b>지시선 이름표 → 색 화면 이름표</b><p>원판과 위아래 빛을 가는 선으로 이어 표시했습니다.</p></div>
+<div><b>빨간 power 단추 → 주황 저장 단추</b><p>가장 중요한 단추 하나에만 강조색을 썼습니다.</p></div></div></div>
+<div class="big" style="--a:1/14/3/25">rams</div>
+</div></section>
+
+<!-- 18 디자인 테마 -->
+<style>
+#p18 .th{display:grid;grid-template-columns:1fr 1fr;gap:var(--col);height:100%}
+#p18 .th>div{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+#p18 .th small{font-size:12px;opacity:.7}
+#p18 .th strong{font:800 clamp(56px,8vw,128px)/1 "Inter Tight",sans-serif}
+#p18 .th p{font-size:14px}
+@media(max-width:860px){#p18 .th{grid-template-columns:1fr;height:auto}#p18 .th>div{min-height:170px}}
+</style>
+<section class="pg" id="p18" data-n="디자인 테마"><div class="in">
+<div class="big" style="--a:1/1/3/13">theme</div>
+<div class="tx" style="--a:1/17/3/25;align-self:end"><p class="body">낮에는 종이색, 밤에는 먹색 바탕입니다. 밤에는 주황 강조색도 흰색으로 바뀝니다. 두 시간 사이에는 자연스러운 애니메이션 전환을 추가했습니다.</p></div>
+<div class="th" style="--a:4/1/13/25">
+<div style="background:#EFEBE3;color:#121212;box-shadow:inset 0 0 0 1px #cfc9bd"><small>낮 테마</small><strong style="color:#E4522A">SOLA</strong><p>종이 바탕 #EFEBE3, 먹 글자 #121212, 해 #E4522A</p></div>
+<div style="background:#0C0C0D;color:#ECE8E0"><small>밤 테마</small><strong style="color:#F2F0EA">LUNA</strong><p>먹 바탕 #0C0C0D, 분필 글자 #ECE8E0, 달 #F2F0EA</p></div>
+</div></div></section>
+
+<!-- 19 색과 글꼴 -->
+<style>
+#p19 .sw{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}
+#p19 .sw i{display:block;aspect-ratio:1.4;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px}
+#p19 .sw b{display:block;font-size:13px}#p19 .sw span{display:block;font-size:12px;color:var(--mute)}
+#p19 .ty>div{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+#p19 .ty .k{font-size:13px;font-weight:700}#p19 .ty .d{font-size:12px;color:var(--mute)}
+@media(max-width:860px){#p19 .sw{grid-template-columns:repeat(5,minmax(0,1fr))}#p19 .ty>div{grid-template-columns:70px minmax(0,1fr)}#p19 .ty .d{grid-column:2}main #p19 .in{height:auto;min-height:100%}}
+</style>
+<section class="pg" id="p19" data-n="색과 글꼴"><div class="in">
+<div class="big" style="--a:1/1/3/13">system</div>
+<div style="--a:3/1/8/25"><h3 style="margin-bottom:12px">색</h3><div class="sw" id="sw"></div>
+<p class="mute" style="margin-top:10px">슬라이더 막대 색: 빨강 #FF2A2A, 초록 #22C55E, 파랑 #2F6BFF</p></div>
+<div style="--a:8/8/13/25"><h3 style="margin-bottom:8px">글꼴</h3><div class="ty">
+<div><span class="k">Display</span><span style="font:800 30px/1 'Inter Tight',sans-serif">SOLA LUNA</span><span class="d">Inter Tight Extra Bold. 화면 너비의 40%, 최대 240</span></div>
+<div><span class="k">Clock</span><span style="font:500 26px/1 'Inter Tight',sans-serif">12:30</span><span class="d">Inter Tight Medium 48, 휴대폰 36</span></div>
+<div><span class="k">Title</span><span style="font-size:20px;font-weight:700">빛의 색</span><span class="d">Noto Sans KR SemiBold 24</span></div>
+<div><span class="k">Body</span><span style="font-size:15px">해가 지면 달빛으로 바뀝니다.</span><span class="d">Noto Sans KR Regular 14~15, 행간 165%</span></div>
+<div><span class="k">Label</span><span style="font-size:12px">그믐밤</span><span class="d">Noto Sans KR Regular 11~12</span></div>
+</div></div></div></section>
+
+<!-- 20 요소와 규칙 -->
+<style>
+#p20 .el{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--col);row-gap:20px;align-content:start}
+#p20 .el figure{width:auto}#p20 .el img{width:auto;max-width:100%;max-height:120px}
+@media(max-width:860px){#p20 .el{grid-template-columns:repeat(2,minmax(0,1fr))}#p20 .el img{max-height:90px}main #p20 .in{height:auto;min-height:100%}#p20 figure{flex:none}}
+</style>
+<section class="pg" id="p20" data-n="요소와 규칙"><div class="in">
+<div class="big" style="--a:1/1/3/13">system</div>
+<div class="tx" style="--a:1/17/3/25;align-self:end"><h2>디자인 시스템과 요소</h2></div>
+<div class="el" id="el" style="--a:4/1/11/25"></div>
+<div class="tx" style="--a:11/1/13/25"><div class="rows" style="margin-top:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--col)">
+<div><b>간격</b><p>4, 8, 14, 22, 28, 44px. 묶음 사이 44, 묶음 안 14 이하.</p></div>
+<div><b>반경</b><p>원 요소는 완전한 원, 창 위 모서리 26px, 손잡이 1px.</p></div>
+<div><b>움직임</b><p>설정 창 0.4초, 원 이동 0.56초, 글자 전환 1.1초, 색 전환 0.4초, 전등 빛 전환 0.6초.</p></div></div></div>
+</div></section>
+
+<!-- 21 도구 -->
+<style>#p21 .tl h3{font-size:clamp(20px,2vw,28px);margin-bottom:2px}#p21 .tl .rows{margin-top:12px}
+@media(max-width:860px){main #p21 .in{height:auto;min-height:100%}}</style>
+<section class="pg" id="p21" data-n="사용된 툴"><div class="in">
+<div class="tx" style="--a:1/13/3/25;align-self:end"><h2>네 가지 도구로<br>하드웨어와 앱을 함께 만들었습니다</h2><p class="body">펌웨어, 제어 앱, 소개 사이트는 GitHub 저장소에 함께 올려 두었습니다. <a href="https://github.com/LimYongmin/final-project">github.com/LimYongmin/final-project</a></p></div>
+<div class="big" style="--a:1/1/3/13">tools</div>
+<div class="tx tl" style="--a:4/1/13/7"><h3>Claude AI</h3><span class="lab">코드와 계산</span><div class="rows"><div><b>웹 앱</b><p>제어 앱 화면과 전등과의 와이파이 연결을 만들었습니다.</p></div><div><b>펌웨어</b><p>ESP32 코드와 해와 달 고도 계산식을 작성했습니다.</p></div></div></div>
+<div class="tx tl" style="--a:4/7/13/13"><h3>Figma</h3><span class="lab">디자인 시스템과 발표</span><div class="rows"><div><b>디자인 시스템</b><p>색 변수, 글꼴 스타일, 컴포넌트를 정의했습니다.</p></div><div><b>발표 자료</b><p>소개 슬라이드와 화면 구성을 정리했습니다.</p></div></div></div>
+<div class="tx tl" style="--a:4/13/13/19"><h3>Rhino</h3><span class="lab">형태와 하우징</span><div class="rows"><div><b>3D 모델링</b><p>몸체, 프레임, 원판과 부품 배치를 설계했습니다.</p></div><div><b>렌더링 형태</b><p>디테일과 CMF 렌더링의 원본 형태로 썼습니다.</p></div></div></div>
+<div class="tx tl" style="--a:4/19/13/25"><h3>Arduino</h3><span class="lab">보드와 센서</span><div class="rows"><div><b>업로드와 확인</b><p>펌웨어를 올리고 시리얼 모니터로 동작을 확인했습니다.</p></div><div><b>부품 연결</b><p>모터 드라이버, 네오픽셀, 조이스틱, 시계 모듈을 연결했습니다.</p></div></div></div>
+</div></section>
+
+<!-- 22 사양 -->
+<style>#p22 .sp>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding:9px 0}#p22 .sp b{font-weight:700;font-size:14px}#p22 .sp p{font-size:13px}</style>
+<section class="pg fit" id="p22" data-n="사양"><div class="in">
+<figure class="fh" style="--a:1/1/13/13"><div class="im"><img src="img/breadboard.webp" alt="ESP32와 모터 드라이버, 네오픽셀, 조이스틱, 시계 모듈을 이은 배선도"></div></figure>
+<div class="big" style="--a:1/14/3/25">spec</div>
+<div class="tx sp" id="sp" style="--a:4/14/13/25"></div>
+</div></section>
+
+<!-- 23 thank you -->
+<section class="pg fit" id="p23" data-n="thank you"><div class="in">
+<figure class="fh" style="--a:1/13/13/25;--jx:flex-end"><div class="im"><img src="img/c3.jpg" alt="어두운 방 수납장 위에 켜진 조명"></div></figure>
+<div class="tx self-end" style="--a:11/1/13/9"><p class="mute">임용민<br>2023220003</p></div>
+<div class="big" style="--a:1/1/9/13;--fs:clamp(88px,11vw,180px)">thank<br>you.</div>
+<div class="qrb self-end" style="--a:8/1/11/4"><svg class="qr" viewBox="-2 -2 37 37" role="img" aria-label="휴대폰으로 이 사이트 열기 QR"><rect x="-2" y="-2" width="37" height="37" fill="var(--bg)"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM22 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM3 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM29 14h1v1h-1zM31 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM32 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM32 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM10 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM22 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM13 31h1v1h-1zM16 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM24 32h1v1h-1zM27 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1z" fill="var(--ink)"/></svg><span>휴대폰으로 보기</span></div>
+</div></section>
+
+</main>
+<header><span>SOLA LUNA LAMP</span><button id="sec" aria-expanded="false" aria-controls="idx"><span id="secT">표지</span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></button></header>
+<div class="sun" id="sun" aria-hidden="true" style="display:none"></div>
+<nav aria-label="페이지 넘기기">
+<button class="n" id="cnt" aria-label="목차 열기" aria-expanded="false">01 / 23</button>
+<span class="brand"></span>
+<button id="prev" aria-label="이전 장"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+<button id="next" aria-label="다음 장"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+</nav>
+<div id="idx" role="dialog" aria-label="목차"><ol id="list"></ol></div>
+<div id="cur" aria-hidden="true"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// 색 견본, 요소, 사양: 반복되는 것은 배열로
+$("sw").innerHTML=[["Paper","#EFEBE3","낮 바탕"],["Night","#0C0C0D","밤 바탕"],["Ink","#121212","낮 글자"],["Chalk","#ECE8E0","밤 글자"],["Sun","#E4522A","해, 낮 강조색"],["Moon","#F2F0EA","달, 밤 강조색"],["Ivory","rgba(250,244,230,.72)","원 버튼과 조이스틱 면","#FAF4E6 72%"],["Muted","#6B665E","보조 글자 (밤 #9A958C)"],["Line","#CFC9BD","구분선 (밤 #2C2B29)"],["Panel","#E6E1D6","이미지 바탕 (밤 #171717)"]]
+ .map(([n,c,d,t])=>`<div><i style="background:${c}"></i><b>${n}</b><span>${t||c}</span><span>${d}</span></div>`).join('');
+$("el").innerHTML=[["c_buttons","원 버튼 44px. 로그, 색, 위치와 닫기"],["c_joy","조이스틱 76px. 주황 점 28px, 둘레 선이 밝기"],["c_ruler","하루 눈금. 가운데 바늘, 해가 뜬 시간은 진하게"],["c_scenes","시간대 선택. 고른 곳으로 점이 이동"],["c_sliders","가로 슬라이더. 막대 색이 조절하는 색"],["c_orb","색 표시 원. 원판 링과 위아래 빛, 지시선 이름표"]]
+ .map(([f,c])=>`<figure><img src="img/${f}.webp" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('');
+$("sp").innerHTML=[["컨트롤러","ESP32 38핀, 와이파이로 앱과 실시간 연결"],["구동","28H30 스테퍼 모터와 TMC2209 드라이버, 225mm 리니어 모듈 (이동 137mm), 리밋 스위치로 원점"],["빛","네오픽셀 8구 링 (원판), 8구 스틱 2개 (하늘, 노을)"],["시간","인터넷 시간과 DS1302 시계 모듈, 위치별 해와 달 고도 계산"],["조작","평면 조이스틱 (HW-504 기반), 웹 앱"],["전원","USB-C PD 9V 입력, LM2596 강압 모듈"],["소재","원목 살, 반투명 백색 아크릴 5T"],["코드","github.com/LimYongmin/final-project"]]
+ .map(([k,v])=>`<div><b>${k}</b><p>${v}</p></div>`).join('');
+
+// 오늘 서울의 원판 높이 그래프 (전등과 같은 규칙: 낮은 해 고도/최고 고도, 밤은 지평선 아래 깊이)
+const LAT=37.5665,LON=126.978,TZ=9,R=Math.PI/180;
+const now=new Date(),doy=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/864e5);
+function alt(m){const g=2*Math.PI/365*(doy-1+(m/60-12)/24);
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const ha=((m+eq+4*LON-60*TZ)/4-180)*R;return Math.asin(Math.sin(LAT*R)*Math.sin(de)+Math.cos(LAT*R)*Math.cos(de)*Math.cos(ha))/R}
+const A=[];for(let m=0;m<=1440;m+=5)A.push(alt(m));
+const mx=Math.max(...A),mn=Math.min(...A),H=A.map(a=>a>=0?a/mx:a/mn);
+const cross=[];for(let i=1;i<A.length;i++)if((A[i-1]<-.833)!==(A[i]<-.833))cross.push((i-1)*5+5*(-.833-A[i-1])/(A[i]-A[i-1]));
+const hm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v%60)).padStart(2,'0');
+if(cross.length>=2)$("chartCap").textContent=`오늘 서울 기준 원판 높이 (일출 ${hm(cross[0])}, 일몰 ${hm(cross[1])})`;
+const svg=$("chart");
+function draw(){const w=svg.clientWidth,h=svg.clientHeight,b=h-24,t=8;
+ const pts=H.map((v,i)=>`${(i/(H.length-1)*w).toFixed(1)},${(b-v*(b-t)).toFixed(1)}`).join(' ');
+ const nx=(now.getHours()*60+now.getMinutes())/1440*w,ni=Math.round((now.getHours()*60+now.getMinutes())/5),ny=b-H[ni]*(b-t);
+ const day=cross.length>=2?`<rect x="${cross[0]/1440*w}" y="${t}" width="${(cross[1]-cross[0])/1440*w}" height="${b-t}" fill="var(--acc)" opacity=".08"/>`:'';
+ svg.innerHTML=day+`<line x1="0" x2="${w}" y1="${b}" y2="${b}" stroke="var(--line)"/><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+
+ [0,6,12,18,24].map(x=>`<text x="${x/24*w}" y="${h-4}" text-anchor="${x==0?'start':x==24?'end':'middle'}">${x}시</text>`).join('')+
+ `<circle cx="${nx}" cy="${ny}" r="7" fill="var(--acc)"/>`}
+const chartRO=new ResizeObserver(draw);chartRO.observe(svg);
+
+// 책처럼 넘기기: 글이 먼저 걷히고 → 지금 장이 카드로 물러나며 다음 장 카드가 들어오고 → 주황 원이 옮겨 가고 → 다음 장이 펼쳐지며 글이 올라옴
+const pages=[...document.querySelectorAll('.pg')],sun=$("sun"),N=pages.length,EASE='cubic-bezier(.46,0,.09,.99)';
+const slotOf=i=>[...pages[i].querySelectorAll('.slot')].find(s=>getComputedStyle(s).display!=='none')||pages[i].querySelector('.slot');
+let cur=-1,busy=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// 제목은 단어로 나눠 가림막 안에서 올라오게
+const HEAD='.big,h2,h3,#p02 .words>span:not(.slot),#p18 strong,#p04 .k i';
+pages.forEach(p=>{let k=0;p.querySelectorAll(HEAD).forEach(h=>{const tw=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);const ns=[];while(tw.nextNode())if(tw.currentNode.textContent.trim())ns.push(tw.currentNode);
+ ns.forEach(n=>{const s=document.createElement('span');s.innerHTML=n.textContent.split(/(\s+)/).map(w=>w.trim()?`<span class="w"><span style="--wd:${(k++*0.05).toFixed(2)}s">${w}</span></span>`:w).join('');n.replaceWith(s)})});
+ const SEL='p,.lab,figure,.dot,.dir,.rows>div,.th>div>p,.th>div>small,.sw>div,.sp>div,.arr,.ic,.ln,.el,.phones figcaption,.mute';let d=Math.min(k,8)*0.05+0.1;
+ p.querySelectorAll(SEL).forEach(el=>{if(el.parentElement.closest(SEL))return;el.dataset.a=1;el.style.setProperty('--d',d.toFixed(2)+'s');d=Math.min(d+0.04,0.8)})});
+function rectOf(i){const s=slotOf(i);if(!s)return 'translate(0px,0px) scale(0)';const r=s.getBoundingClientRect();return `translate(${r.left}px,${r.top}px) scale(${r.width/100})`}
+function stick(){if(cur<0||busy)return;sun.style.transform=rectOf(cur)}
+function upd(){$("cnt").textContent=String(cur+1).padStart(2,'0')+' / '+N;$("prev").disabled=cur==0;$("next").disabled=cur==N-1;$("secT").textContent=pages[cur].dataset.n;
+ [...$("list").children].forEach((li,j)=>li.firstChild.classList.toggle('cur',j==cur));const h='#'+pages[cur].id;if(location.hash!==h)history.replaceState(null,'',h)}
+const anim=(el,kf,ms,delay=0)=>el.animate(kf,{duration:ms,delay,easing:EASE,fill:'forwards'}).finished;
+async function go(i){i=Math.max(0,Math.min(N-1,i));if(busy||i===cur)return;if(idxOpen)return pick(i);busy=true;
+ const a=pages[cur],b=pages[i],dir=i>cur?1:-1,T=760;
+ // 1. 글이 걷힘
+ a.classList.add('hide');a.classList.remove('show');await wait(320);
+ // 다음 장 자리 미리 재기
+ b.scrollTop=0;b.classList.remove('show','hide');b.classList.add('on');const to=rectOf(i);
+ a.classList.add('card');b.classList.add('card');a.style.zIndex=1;b.style.zIndex=2;
+ // 2. 둘 다 카드로 작아지고, 다음 장이 옆에서 들어옴
+ const s1=.72;
+ await Promise.all([anim(a,[{transform:'none'},{transform:`translateX(${-dir*8}%) scale(${s1})`}],T),
+  anim(b,[{transform:`translateX(${dir*110}%) scale(${s1})`},{transform:`translateX(${dir*62}%) scale(${s1})`}],T)]);
+ // 3. 지금 장은 밀려나고, 다음 장이 가운데로 와서 펼쳐짐. 주황 원도 같은 곡선으로 이동
+ sun.animate([{transform:sun.style.transform},{transform:to}],{duration:T,delay:100,easing:EASE,fill:'forwards'}).finished.then(()=>{sun.style.transform=to;sun.getAnimations().forEach(x=>x.cancel())});
+ setTimeout(()=>b.classList.add('show'),100+T-400);
+ await Promise.all([anim(a,[{transform:`translateX(${-dir*8}%) scale(${s1})`},{transform:`translateX(${-dir*120}%) scale(${s1*1.15})`}],T,100),
+  anim(b,[{transform:`translateX(${dir*62}%) scale(${s1})`},{transform:'none'}],T,100)]);
+ a.classList.remove('on','card','hide');b.classList.remove('card');a.style.zIndex=b.style.zIndex='';a.getAnimations().forEach(x=>x.cancel());b.getAnimations().forEach(x=>x.cancel());
+ cur=i;upd();busy=false}
+pages.forEach(p=>p.addEventListener('scroll',stick,{passive:true}));addEventListener('resize',stick);
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+// 목차: 모든 장을 한눈에
+$("list").innerHTML=pages.map((p,j)=>`<li style="--d:${(j*0.01).toFixed(3)}s"><button data-i="${j}"><small>${String(j+1).padStart(2,'0')}</small><span>${p.dataset.n.split(' ').map((w,k)=>`<span class="w"><span style="--wd:${(0.06+j*0.01+k*0.03).toFixed(2)}s">${w}</span></span>`).join(' ')}</span></button></li>`).join('');
+$("list").onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+let idxOpen=false;const idx=$("idx"),PEEK='translateY(54vh) scale(.6)';
+function setX(v){$("sec").setAttribute('aria-expanded',v);$("cnt").setAttribute('aria-expanded',v)}
+async function openIdx(){if(busy||idxOpen)return;busy=true;idxOpen=true;setX('true');const a=pages[cur];
+ a.classList.add('hide');a.classList.remove('show');sun.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});await wait(200);
+ a.classList.add('card');idx.classList.remove('hide');idx.style.opacity='';idx.classList.add('open');idx.scrollTop=0;
+ setTimeout(()=>idx.classList.add('show'),120);
+ await anim(a,[{transform:'none'},{transform:PEEK}],520);a.classList.add('peek');a.classList.remove('hide');a.classList.add('show');busy=false;idx.querySelector('.cur')?.focus({preventScroll:true})}
+async function pick(i){if(busy||!idxOpen)return;busy=true;const a=pages[cur],c=pages[i];
+ // 목록과 카드 글이 걷히고 → 목차 창을 치운 뒤 → 고른 장만 펼침 (겹치지 않게 한 장씩)
+ idx.classList.add('hide');idx.classList.remove('show');a.classList.add('hide');a.classList.remove('show');await wait(220);
+ idx.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
+ let from=PEEK;
+ if(c!==a){await anim(a,[{transform:PEEK},{transform:'translateY(110vh) scale(.6)'}],260);a.classList.remove('on','card','hide','peek','show');a.getAnimations().forEach(x=>x.cancel());
+  c.scrollTop=0;c.classList.remove('show','hide');c.classList.add('on','card');from='translateY(110vh) scale(.6)'}
+ else await wait(160);
+ idx.classList.remove('open','hide');idx.getAnimations().forEach(x=>x.cancel());
+ c.classList.remove('peek','hide');sun.getAnimations().forEach(x=>x.cancel());sun.style.opacity=0;
+ setTimeout(()=>c.classList.add('show'),200);
+ await anim(c,[{transform:from},{transform:'none'}],520);
+ c.classList.remove('card');c.getAnimations().forEach(x=>x.cancel());
+ cur=i;sun.style.transform=rectOf(i);
+ sun.animate([{opacity:0,transform:sun.style.transform+' scale(.4)'},{opacity:1,transform:sun.style.transform}],{duration:450,easing:EASE}).finished.then(()=>{sun.style.opacity=''});
+ idxOpen=false;setX('false');upd();busy=false}
+const closeIdx=()=>pick(cur);
+const toggle=()=>idxOpen?closeIdx():openIdx();
+$("cnt").onclick=toggle;$("sec").onclick=toggle;
+pages.forEach(p=>p.addEventListener('click',()=>{if(idxOpen&&p.classList.contains('peek'))closeIdx()}));
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(idxOpen)closeIdx()}else if(idxOpen)return;else if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+let tx=0,ty=0;const deck=$("deck");deck.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+deck.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)go(cur+(dx<0?1:-1))},{passive:true});
+const idxOf=()=>Math.max(0,pages.findIndex(p=>'#'+p.id===location.hash));
+addEventListener('hashchange',()=>{const i=idxOf();if(i!==cur)go(i)});
+
+// 그림 칸 맞춤: 칸보다 가로로 긴 그림은 폭에, 세로로 긴 그림은 높이에 맞춰 비율 그대로 넣음
+function fitFigs(){if(innerWidth<=860)return;document.querySelectorAll('main figure.fh,main figure.fw').forEach(f=>{const i=f.querySelector('img');if(!i||!i.naturalWidth)return;
+ const cap=f.querySelector('figcaption');const ch=f.clientHeight-(cap?cap.offsetHeight+10:0);const wide=i.naturalWidth/i.naturalHeight>f.clientWidth/Math.max(1,ch);f.classList.toggle('fw',wide);f.classList.toggle('fh',!wide)});stick()}
+document.querySelectorAll('main figure img').forEach(i=>i.complete?0:i.addEventListener('load',fitFigs));
+addEventListener('resize',fitFigs);fitFigs();
+// 처음 열 때: 막이 걷히며 가운데 해가 자리로 감
+(async()=>{cur=idxOf();const p=pages[cur];p.classList.add('on');upd();
+ await (document.fonts?Promise.race([document.fonts.ready,wait(1200)]):wait(0));
+ const W=innerWidth,H=innerHeight,c=Math.min(W,H)*.36;sun.style.zIndex=10;
+ sun.style.transform=`translate(${W/2-c/2}px,${H/2-c/2}px) scale(0)`;
+ await sun.animate([{transform:`translate(${W/2}px,${H/2}px) scale(0)`},{transform:`translate(${W/2-c/2}px,${H*.62-c/2}px) scale(${c/100})`},{transform:`translate(${W/2-c/2}px,${H/2-c/2}px) scale(${c/100})`}],{duration:1300,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'}).finished;
+ sun.style.transform=`translate(${W/2-c/2}px,${H/2-c/2}px) scale(${c/100})`;sun.getAnimations().forEach(x=>x.cancel());
+ const cu=$("cur");anim(cu,[{transform:'none'},{transform:'translateY(-100%)'}],1000);
+ const to=rectOf(cur);await sun.animate([{transform:sun.style.transform},{transform:to}],{duration:1000,easing:EASE,fill:'forwards'}).finished;
+ sun.style.transform=to;sun.getAnimations().forEach(x=>x.cancel());sun.style.zIndex='';cu.remove();p.classList.add('show')})();
+}
+</script>
+</body></html>
