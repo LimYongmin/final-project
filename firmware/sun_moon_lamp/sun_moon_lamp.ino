@@ -308,8 +308,8 @@ const uint8_t PAL_DEFAULT[NSCENE][3][3] = {
   {{255, 237, 204}, {111, 164, 255}, { 91, 229, 235}},   // 낮
   {{255,  66,  18}, { 49,  20,   0}, {255,  82,   0}},   // 골든아워
   {{200,  54,  12}, { 70,  40,  25}, {255,  90,  30}},   // 노을
-  {{111, 107, 115}, {  1,   0,   2}, {  5,   0,   9}},   // 박명   (박명 ↔ 달밤 색 바꿈)
-  {{ 60,  46,  63}, {  2,   4,   8}, {  0,   0,   2}},   // 달밤 (달이 떠 있을 때)
+  {{ 60,  46,  63}, {  2,   4,   8}, {  0,   0,   2}},   // 박명 (해가 진 뒤 어둑한 하늘)
+  {{111, 107, 115}, {  1,   0,   2}, {  5,   0,   9}},   // 달밤 (달이 떠 있을 때, 달빛)
   {{  9,   8,   8}, {  2,   1,   1}, {  5,   4,   6}},   // 그믐밤 (달 없음)
 };
 uint8_t pal[NSCENE][3][3];
@@ -321,11 +321,12 @@ void loadPalette() {
   prefs.begin("sunmoon", true);
   bool saved = prefs.getBytesLength("pal") == sizeof(pal);
   if (saved) prefs.getBytes("pal", pal, sizeof(pal));
-  bool swapped = prefs.getInt("palsw", 0) == 1;
+  bool swapped = prefs.getInt("palsw", 0) == 1;   // 예전 펌웨어가 박명과 달밤 색을 서로 바꿔 저장했는지
+  int ver = prefs.getInt("palv", 0);
   prefs.end();
-  if (!swapped) {                                  // 앱에서 저장해 둔 색이 있으면 그것도 박명 ↔ 달밤을 한 번 바꿔 줌
-    if (saved) { uint8_t t[3][3]; memcpy(t, pal[3], sizeof(t)); memcpy(pal[3], pal[4], sizeof(t)); memcpy(pal[4], t, sizeof(t)); }
-    prefs.begin("sunmoon", false); if (saved) prefs.putBytes("pal", pal, sizeof(pal)); prefs.putInt("palsw", 1); prefs.end();
+  if (ver < 2) {                                   // 박명과 달밤 색을 원래 자리로 되돌림 (한 번만)
+    if (saved && swapped) { uint8_t t[3][3]; memcpy(t, pal[3], sizeof(t)); memcpy(pal[3], pal[4], sizeof(t)); memcpy(pal[4], t, sizeof(t)); }
+    prefs.begin("sunmoon", false); if (saved) prefs.putBytes("pal", pal, sizeof(pal)); prefs.putInt("palv", 2); prefs.end();
   }
 }
 void savePalette() { prefs.begin("sunmoon", false); prefs.putBytes("pal", pal, sizeof(pal)); prefs.end(); }
@@ -352,7 +353,7 @@ float nightMix(float sunAlt) { return smooth01((-1.0f - sunAlt) / 8.0f); }   // 
 
 void computeLights(const Sky &s) {
   float B = maxBright / 255.0f * lightAppear;
-  float moonUp = smooth01((s.moonAlt + 5) / 5.0f);        // 달이 지평선 위로 뜰수록 1
+  float moonUp = 1.0f;                                     // 시연용: 달이 졌을 때도 밤은 늘 달밤 색 (그믐밤 쓰지 않음)
   float pc[3][3];
   if (previewScene >= 0 && millis() - previewMs < PREVIEW_TIMEOUT) {          // 앱에서 색 고르는 중
     for (int g = 0; g < 3; g++) for (int c = 0; c < 3; c++) pc[g][c] = pal[previewScene][g][c];
@@ -1285,7 +1286,7 @@ const char PAGE[] PROGMEM =
 "const css=c=>`rgb(${c.map(Math.round).join(',')})`;\n"
 "const pad2=n=>String(n).padStart(2,'0');\n"
 "// 펌웨어와 같은 하늘 팔레트\n"
-"const KEYS=[[20,[111,164,255],[91,229,235]],[8,[49,20,0],[255,82,0]],[-2,[70,40,25],[255,90,30]],[-9,[1,0,2],[5,0,9]],[-15,[2,1,1],[5,4,6]]];   // 색 고르기에서 정한 색\n"
+"const KEYS=[[20,[111,164,255],[91,229,235]],[8,[49,20,0],[255,82,0]],[-2,[70,40,25],[255,90,30]],[-9,[2,4,8],[0,0,2]],[-15,[2,1,1],[5,4,6]]];   // 색 고르기에서 정한 색\n"
 "function mood(a){\n"
 "  if(a>=KEYS[0][0])return[KEYS[0][1],KEYS[0][2]];\n"
 "  for(let i=0;i<KEYS.length-1;i++){const A=KEYS[i],B=KEYS[i+1];if(a<=A[0]&&a>B[0]){const t=sm01((A[0]-a)/(A[0]-B[0]));return[mix(A[1],B[1],t),mix(A[2],B[2],t)]}}\n"
@@ -1296,7 +1297,7 @@ const char PAGE[] PROGMEM =
 "  const B=bri/255,a=s.sunAlt,k=smooth(-1,-9,a),t=sm01(a/25);\n"
 "  const sun=[255,90+140*t,20+180*t];const sI=a>0?1:.25+.75*sm01((a+6)/6);\n"
 "  if(a<=0){const w=sm01((a+3)/3);sun[1]=60+(sun[1]-60)*w;sun[2]=10+(sun[2]-10)*w}\n"
-"  const u=sm01((s.moonAlt+5)/5),moon=mix([60,80,255],[200,210,255],u),mI=6/70+(40/70-6/70)*u;\n"
+"  const u=1,moon=mix([60,80,255],[200,210,255],u),mI=6/70+(40/70-6/70)*u;\n"
 "  return sun.map((v,i)=>(v*sI*(1-k)+moon[i]*mI*k)*B);\n"
 "}\n"
 "const PAPER=[239,235,227],NIGHT=[12,12,13],INK=[18,18,18],CHALK=[236,232,224],SUNC=[228,82,40],MOONC=[242,240,234];\n"
@@ -1495,7 +1496,7 @@ const char PAGE[] PROGMEM =
 "\n"
 "// ---------- 색 고르기 ----------\n"
 "const TN_NAMES=[\"낮\",\"골든아워\",\"노을\",\"박명\",\"달밤\",\"그믐밤\"];\n"
-"const TN_DEF=[[[255,237,204],[111,164,255],[91,229,235]],[[255,66,18],[49,20,0],[255,82,0]],[[200,54,12],[70,40,25],[255,90,30]],[[111,107,115],[1,0,2],[5,0,9]],[[60,46,63],[2,4,8],[0,0,2]],[[9,8,8],[2,1,1],[5,4,6]]];\n"
+"const TN_DEF=[[[255,237,204],[111,164,255],[91,229,235]],[[255,66,18],[49,20,0],[255,82,0]],[[200,54,12],[70,40,25],[255,90,30]],[[60,46,63],[2,4,8],[0,0,2]],[[111,107,115],[1,0,2],[5,0,9]],[[9,8,8],[2,1,1],[5,4,6]]];\n"
 "let tnPal=TN_DEF.map(sc=>sc.map(c=>c.slice())),tnScene=0,tnGroup=0,tnT=null;\n"
 "const tune=$(\"tune\"),hex2=c=>\"#\"+c.map(v=>(+v).toString(16).padStart(2,\"0\")).join(\"\");\n"
 "$(\"tnScenes\").innerHTML=TN_NAMES.map((n,i)=>`<button data-i=\"${i}\">${n}</button>`).join('')+'<i class=\"tn-ind\" aria-hidden=\"true\"></i>';\n"
