@@ -25,7 +25,7 @@ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 .word{grid-area:1/1;line-height:.82;overflow:hidden;font:800 1px "Inter Tight",sans-serif;letter-spacing:-.04em}
 .word p{padding:0 14px;transition:transform 1.1s cubic-bezier(.6,0,.2,1),opacity .9s ease}
 .word.hide p{opacity:0}.word.hide .l{transform:translateX(-70%)}.word.hide .r{transform:translateX(70%)}.word .l{text-align:left}.word .r{text-align:right}
-.sun p{font-size:min(40vw,240px)}.moon p{font-size:min(30vw,180px)}
+.sun p{font-size:min(40vw,240px)}.moon p{font-size:min(40vw,240px)}
 .horizon{z-index:0;position:absolute;left:184px;right:0;top:72%;border-top:1px dashed currentColor;opacity:.25}
 .orb{position:absolute;left:50%;width:min(46vw,250px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);top:72%;background:rgb(228,82,40);opacity:.84;will-change:top}
 .side{position:absolute;right:20px;top:96px;text-align:right;font-size:13px;color:var(--acc);font-variant-numeric:tabular-nums}
@@ -576,8 +576,8 @@ function frame(dt){
  } else {
   // 조이스틱 → 배속/밝기 (한 축만)
   let ax=jx,ay=jy;if(Math.abs(ax)>=Math.abs(ay))ay=0;else ax=0;
-  // 좌우 = 속도 조절: 오른쪽 누르는 동안 점점 빨라지고, 왼쪽은 점점 느려짐. 손 떼도 그 속도 유지
-  if(Math.abs(ax)>0.12){const m=(Math.abs(ax)-0.12)/0.88;rate=clamp(rate*Math.pow(2,Math.sign(ax)*3*m*dt),1,1440);if(rate>1.001)live=false;lastJoy=Date.now()}
+  // 좌우 = 속도 조절: 오른쪽을 누르면 바로 ×8부터 시작해 점점 빨라지고, 왼쪽은 점점 느려짐. 손 떼도 그 속도 유지
+  if(Math.abs(ax)>0.12){const m=(Math.abs(ax)-0.12)/0.88;if(ax>0&&rate<8)rate=8;rate=clamp(rate*Math.pow(2,Math.sign(ax)*3*m*dt),1,1440);if(rate>1.001)live=false;lastJoy=Date.now()}
   // 위아래 = 밝기 (위 밝게, 아래 어둡게)
   if(Math.abs(ay)>0.12){st.bri=clamp(st.bri+Math.sign(ay)*(Math.abs(ay)-0.12)/0.88*150*dt,10,255);lastJoy=Date.now();save()}
   briDir=Math.abs(ay)>0.12?Math.sign(ay):0;

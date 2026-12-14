@@ -175,6 +175,7 @@ const float ACCEL = 12000;             // 가속도 (스텝/초²)
 // ---------- 시간 배속 ----------
 const float MAX_RATE = 1440;           // 1분에 하루
 const float SPEED_DOUBLINGS = 3.0f;    // 끝까지 밀면 초당 2배씩 ×3 빨라짐
+const float START_RATE = 8.0f;         // 오른쪽으로 밀기 시작하면 바로 ×8부터 (처음 가속을 빠르게)
 const uint32_t JOY_RETURN_MS = 120000; // 2분 무입력 → 지금 시각
 
 // ---------- 밝기 ----------
@@ -650,6 +651,7 @@ void readJoystick(float dt) {
   // 좌우 = 속도 조절 (손 떼도 유지)
   if (ax != 0) {
     lastJoyMs = millis();
+    if (ax > 0 && rate < START_RATE) rate = START_RATE;   // 처음 밀 때 바로 ×8에서 시작
     rate = constrain(rate * powf(2, (ax > 0 ? 1 : -1) * SPEED_DOUBLINGS * fabsf(ax) * dt), 1.0f, MAX_RATE);
     if (rate > 1.001f) ctl = C_SPEED;
   }
@@ -805,7 +807,7 @@ const char PAGE[] PROGMEM =
 ".word{grid-area:1/1;line-height:.82;overflow:hidden;font:800 1px \"Inter Tight\",sans-serif;letter-spacing:-.04em}\n"
 ".word p{padding:0 14px;transition:transform 1.1s cubic-bezier(.6,0,.2,1),opacity .9s ease}\n"
 ".word.hide p{opacity:0}.word.hide .l{transform:translateX(-70%)}.word.hide .r{transform:translateX(70%)}.word .l{text-align:left}.word .r{text-align:right}\n"
-".sun p{font-size:min(40vw,240px)}.moon p{font-size:min(30vw,180px)}\n"
+".sun p{font-size:min(40vw,240px)}.moon p{font-size:min(40vw,240px)}\n"
 ".horizon{z-index:0;position:absolute;left:184px;right:0;top:72%;border-top:1px dashed currentColor;opacity:.25}\n"
 ".orb{position:absolute;left:50%;width:min(46vw,250px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);top:72%;background:rgb(228,82,40);opacity:.84;will-change:top}\n"
 ".side{position:absolute;right:20px;top:96px;text-align:right;font-size:13px;color:var(--acc);font-variant-numeric:tabular-nums}\n"
@@ -1356,8 +1358,8 @@ const char PAGE[] PROGMEM =
 " } else {\n"
 "  // 조이스틱 → 배속/밝기 (한 축만)\n"
 "  let ax=jx,ay=jy;if(Math.abs(ax)>=Math.abs(ay))ay=0;else ax=0;\n"
-"  // 좌우 = 속도 조절: 오른쪽 누르는 동안 점점 빨라지고, 왼쪽은 점점 느려짐. 손 떼도 그 속도 유지\n"
-"  if(Math.abs(ax)>0.12){const m=(Math.abs(ax)-0.12)/0.88;rate=clamp(rate*Math.pow(2,Math.sign(ax)*3*m*dt),1,1440);if(rate>1.001)live=false;lastJoy=Date.now()}\n"
+"  // 좌우 = 속도 조절: 오른쪽을 누르면 바로 ×8부터 시작해 점점 빨라지고, 왼쪽은 점점 느려짐. 손 떼도 그 속도 유지\n"
+"  if(Math.abs(ax)>0.12){const m=(Math.abs(ax)-0.12)/0.88;if(ax>0&&rate<8)rate=8;rate=clamp(rate*Math.pow(2,Math.sign(ax)*3*m*dt),1,1440);if(rate>1.001)live=false;lastJoy=Date.now()}\n"
 "  // 위아래 = 밝기 (위 밝게, 아래 어둡게)\n"
 "  if(Math.abs(ay)>0.12){st.bri=clamp(st.bri+Math.sign(ay)*(Math.abs(ay)-0.12)/0.88*150*dt,10,255);lastJoy=Date.now();save()}\n"
 "  briDir=Math.abs(ay)>0.12?Math.sign(ay):0;\n"
@@ -1562,5 +1564,4 @@ const char PAGE[] PROGMEM =
 "netConnect();\n"
 "}\n"
 "</script>\n"
-"</body></html>\n"
-"\n";
+"</body></html>\n";
