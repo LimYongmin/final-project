@@ -10,7 +10,7 @@
 |---|---|
 | `site/` | 제품 소개 사이트. 휴대폰과 컴퓨터에서 모두 열립니다 |
 | `app/` | 조명 제어 앱. 전등 와이파이에 연결하면 조명과 함께 움직이고, 연결하지 않으면 브라우저에서 같은 계산으로 보여 줍니다 |
-| `firmware/sun_moon_lamp/` | ESP32 펌웨어. 웹 서버, 천문 계산, 모터와 LED 제어, 조이스틱 입력이 한 파일에 있습니다 |
+| `firmware/sola_luna/` | ESP32 펌웨어. 웹 서버, 천문 계산, 모터와 LED 제어, 조이스틱 입력이 한 파일에 있습니다 |
 | `docs/` | 작동 구조 요약, 배선도 |
 
 ## 웹으로 열기 (GitHub Pages)
@@ -31,9 +31,9 @@
 
 1. Arduino IDE에서 보드를 ESP32 Dev Module로 고릅니다.
 2. 라이브러리 매니저에서 Adafruit NeoPixel, Rtc by Makuna, WebSockets (Markus Sattler)를 설치합니다.
-3. `firmware/sun_moon_lamp/sun_moon_lamp.ino`를 열어 업로드합니다. 이후에는 와이파이로 무선 업로드(OTA)할 수 있습니다.
+3. `firmware/sola_luna/sola_luna.ino`를 열어 업로드합니다. 이후에는 와이파이로 무선 업로드(OTA)할 수 있습니다.
 
-전등을 켜면 `SunMoonLamp` 와이파이가 생기고, 연결하면 제어 앱이 열립니다 (192.168.4.1).
+전등을 켜면 `SOLA LUNA` 와이파이가 생기고, 연결하면 제어 앱이 열립니다 (192.168.4.1).
 
 ## 사용한 툴
 
