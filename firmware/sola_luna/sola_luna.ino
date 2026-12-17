@@ -143,7 +143,7 @@ Sky computeSky(long dayInt, float frac, float latDeg, float lonDeg) {
 const char *STA_SSID = "";            // 집 와이파이 이름 (비워두면 AP만 사용)
 const char *STA_PASS = "";
 const char *AP_SSID  = "SOLA LUNA";      // 화면의 제품명과 같은 이름
-const char *AP_PASS  = "sunmoon123";  // 8자 이상
+const char *AP_PASS  = "sunmoon123";  // 8자 이상 (비워 두면 암호 없는 와이파이)
 const char *OTA_NAME = "sola-luna";
 
 // ---------- 핀 ----------
@@ -391,7 +391,14 @@ volatile bool stepHigh = false;
 volatile int8_t curDir = 0;
 hw_timer_t *stepTimer = nullptr;
 
+// 안전장치: 와이파이 처리 등으로 메인 코드가 잠깐 멈추면 모터 속도를 갱신하지 못해 마지막 속도로 계속 달림.
+// 메인 코드가 0.15초 넘게 소식이 없으면 인터럽트가 스스로 멈추고, 리밋 스위치가 눌린 채로는 아래로 더 가지 않음.
+volatile uint32_t isrNoFeed = 0;
+volatile bool isrStalled = false;
 void IRAM_ATTR onStepTimer() {
+  if (isrNoFeed < 0xFFFFFFF0u) isrNoFeed++;
+  if (isrNoFeed > (uint32_t)(TICK_HZ * 3 / 20) && isrVel != 0) { isrVel = 0; isrStalled = true; }
+  if (isrVel < 0 && !(REG_READ(GPIO_IN_REG) & BIT(PIN_LIMIT))) isrVel = 0;   // 리밋 눌림 → 아래로 금지
   int32_t v = isrVel, av = v > 0 ? v : -v;
   if (stepHigh) { REG_WRITE(GPIO_OUT_W1TC_REG, BIT(PIN_STEP)); stepHigh = false; stepAcc += av; return; }
   if (v == 0) { stepAcc = 0; return; }
@@ -424,6 +431,8 @@ float curVel = 0, cmdVel = 0, followTau = 0.35f, vMax = 6000;
 long followTarget = 0;
 bool homing = false;
 
+inline bool limitHitFast() { return !(REG_READ(GPIO_IN_REG) & BIT(PIN_LIMIT)); }
+void logln(const String &s);
 void stopNow() { cmdVel = 0; curVel = 0; isrVel = 0; }
 void motorService() {
   static uint32_t lu = micros();
@@ -438,6 +447,9 @@ void motorService() {
       cmdVel = constrain(v, -vMax, vMax);
     }
   } else if (mmode == M_IDLE) cmdVel = 0;
+  isrNoFeed = 0;
+  if (isrStalled) { isrStalled = false; curVel = 0; logln("모터 안전 정지 (메인 코드 지연)"); }   // 멈춘 자리에서 다시 천천히 출발
+  if (cmdVel < 0 && limitHitFast()) { cmdVel = 0; curVel = 0; }
   float dv = cmdVel - curVel, mx = ACCEL * dt;
   curVel += constrain(dv, -mx, mx);
   if (mmode == M_FOLLOW && cmdVel == 0 && fabsf(curVel) < 150) curVel = 0;
@@ -453,6 +465,15 @@ void breathe() {                                  // 원점 잡는 동안 주황
   for (int i = 0; i < 8; i++) ring.setPixelColor(i, 255 * b, 70 * b, 10 * b);
   for (int i = 0; i < 8; i++) { moodTop.setPixelColor(i, 120 * b * 0.4f, 30 * b * 0.4f, 5 * b * 0.4f); moodBot.setPixelColor(i, 120 * b * 0.4f, 30 * b * 0.4f, 5 * b * 0.4f); }
   ring.show(); moodTop.show(); moodBot.show();
+}
+// 휴대폰이 전등 와이파이에 붙거나 떨어지면 원점을 다시 잡음
+volatile bool wifiChanged = false;
+volatile uint32_t wifiChangedMs = 0;
+uint32_t lastWifiHomeMs = 0;
+void onWifiEvent(arduino_event_id_t ev) {
+  if (ev == ARDUINO_EVENT_WIFI_AP_STACONNECTED || ev == ARDUINO_EVENT_WIFI_AP_STADISCONNECTED) {
+    wifiChanged = true; wifiChangedMs = millis();
+  }
 }
 bool limitHit() { return digitalRead(PIN_LIMIT) == LOW; }
 
@@ -671,6 +692,7 @@ void readJoystick(float dt) {
 // ============================================================
 void setup() {
   Serial.begin(115200);
+  Serial.printf("\n[부팅] 이유 코드 %d (1 전원 켬, 3 소프트웨어, 4 오류로 멈춤, 6/7 와치독, 9 전원 부족)\n", (int)esp_reset_reason());
   pinMode(PIN_LIMIT, INPUT_PULLUP);
   pinMode(PIN_JSW, INPUT_PULLUP);
   analogReadResolution(12);
@@ -701,8 +723,12 @@ void setup() {
   startStepTimer();
 
   // Wi-Fi
-  WiFi.mode(WIFI_AP_STA);
-  WiFi.softAP(AP_SSID, AP_PASS);
+  WiFi.persistent(false);
+  WiFi.mode(strlen(STA_SSID) ? WIFI_AP_STA : WIFI_AP);   // 집 와이파이를 안 쓰면 AP만 (연결이 더 안정적)
+  WiFi.setSleep(false);                // 절전 끄기: 폰 접속이 끊기거나 거부되는 일 줄임
+  WiFi.setTxPower(WIFI_POWER_11dBm);   // 송신 세기 낮춤: 순간 전류가 줄어 전원 불안으로 재부팅되는 일 줄임 (방 안이면 충분)
+  WiFi.onEvent(onWifiEvent);
+  WiFi.softAP(AP_SSID, strlen(AP_PASS) ? AP_PASS : NULL, 6, 0, 8);   // 채널 6, 숨기지 않음, 동시 접속 8대 (기본은 4대)
   dns.setErrorReplyCode(DNSReplyCode::NoError);
   dns.start(53, "*", WiFi.softAPIP());   // 모든 주소 → 전등 (QR로 연결하면 바로 앱이 뜸)
   if (strlen(STA_SSID)) WiFi.begin(STA_SSID, STA_PASS);
@@ -769,6 +795,14 @@ void loop() {
 
   computeLights(sky);
   showLights(ldt);
+
+  // 와이파이 연결이나 끊김 뒤 원점 다시 잡기: 1.5초 기다렸다가 (여러 대가 한꺼번에 붙어도 한 번만), 최소 10초 간격
+  if (wifiChanged && !homing && ms - wifiChangedMs > 1500 && ms - lastWifiHomeMs > 10000) {
+    wifiChanged = false;
+    logln("와이파이 연결 변화 → 원점 다시 잡기");
+    homeAxis();
+    lastWifiHomeMs = millis(); wifiChanged = false;   // 원점 잡는 동안 생긴 변화는 무시
+  }
 
   // 매일 새벽 3시(현지) 원점 다시 잡기 (LIVE일 때만)
   if (ctl == C_LIVE && timeValid()) {
