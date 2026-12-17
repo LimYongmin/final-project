@@ -818,6 +818,13 @@ cn.addEventListener('click',e=>{if(e.target===cn)closeCn()});
 document.querySelectorAll('[data-cn]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openCn()}));
 ['touchstart','touchend','wheel'].forEach(k=>addEventListener(k,e=>{if(cn.classList.contains('on'))e.stopImmediatePropagation()},{capture:true,passive:true}));
 addEventListener('keydown',e=>{if(!cn.classList.contains('on'))return;e.stopImmediatePropagation();if(e.key==='Escape')closeCn()},true);
+
+// 전시용 주소(?kiosk): 처음 화면을 누르면 전체 화면으로 바꾸고, 우클릭과 길게 누르기 메뉴를 막음
+if(/[?&]kiosk\b/.test(location.search)){
+ const fs=()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};
+ addEventListener('pointerdown',fs,true);addEventListener('keydown',fs,true);
+ addEventListener('contextmenu',e=>e.preventDefault());
+}
 }
 </script>
 </body></html>
