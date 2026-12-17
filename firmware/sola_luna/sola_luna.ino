@@ -314,6 +314,7 @@ const uint8_t PAL_DEFAULT[NSCENE][3][3] = {
   {{  9,   8,   8}, {  2,   1,   1}, {  5,   4,   6}},   // 그믐밤 (달 없음)
 };
 uint8_t pal[NSCENE][3][3];
+uint32_t lastWsMs = 0;                              // 앱에서 마지막으로 받은 시각
 int previewScene = -1; uint32_t previewMs = 0;      // 앱에서 색을 고르는 동안 그 구간 색으로 고정
 const uint32_t PREVIEW_TIMEOUT = 90000;            // 앱이 끊기면 90초 뒤 자동으로 원래대로
 
@@ -552,6 +553,7 @@ void sendPalette(uint8_t num) {
 }
 void onWs(uint8_t num, WStype_t type, uint8_t *payload, size_t len) {
   if (type != WStype_TEXT) return;
+  lastWsMs = millis();                        // 앱에서 무언가 보내면 한동안 상태를 자주 보냄
   String m = String((char *)payload).substring(0, len);
   auto num_ = [&](const char *key, float def) -> float {
     int i = m.indexOf(String("\"") + key + "\""); if (i < 0) return def;
@@ -774,7 +776,11 @@ void loop() {
     if (tm.tm_hour == 3 && tm.tm_yday != lastRehomeDay) { lastRehomeDay = tm.tm_yday; homeAxis(); }
   }
 
-  if (ms - lastBc >= 100) { lastBc = ms; broadcast(); }
+  // 상태 보내기: 조작 중이거나 원판이 움직일 때는 0.1초마다, 가만히 있을 때는 0.5초마다 (휴대폰 배터리 절약)
+  static float lastBcPos = -1;
+  bool busy = ctl != C_LIVE || previewScene >= 0 || fabsf(physAx) > 0.12f || fabsf(physAy) > 0.12f || swNow
+              || ms - webJoyMs < 1500 || ms - lastWsMs < 2000 || fabsf(posPct - lastBcPos) > 0.05f;
+  if (ms - lastBc >= (busy ? 100u : 500u)) { lastBc = ms; lastBcPos = posPct; broadcast(); }
 }
 
 // ================= 웹 페이지 (폰에서 192.168.4.1) =================
